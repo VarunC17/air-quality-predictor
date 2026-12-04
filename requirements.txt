@@ -1,1 +1,4 @@
 requests>=2.31
+requests>=2.31
+pandas>=2.2
+duckdb>=1.1
