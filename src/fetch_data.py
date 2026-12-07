@@ -1,6 +1,7 @@
 """Download hourly PM2.5 history for five Indian cities from Open-Meteo."""
 
 import csv
+import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -29,9 +30,22 @@ def last_complete_day():
 def make_rows(city_name, times, values):
     """Pair each timestamp with its PM2.5 value."""
     rows = []
-    for time, value in zip(times, values):
-        rows.append({"city": city_name, "time": time, "pm2_5": value})
+    for time_value, value in zip(times, values):
+        rows.append({"city": city_name, "time": time_value, "pm2_5": value})
     return rows
+
+
+def get_with_retry(params, attempts=3, wait=30):
+    """Call the API, retrying with a growing pause, and raise if every attempt fails."""
+    for attempt in range(1, attempts + 1):
+        response = requests.get(API_URL, params=params, timeout=120)
+        if response.status_code == 200:
+            return response
+        print(f"Attempt {attempt} failed with status {response.status_code}")
+        if attempt < attempts:
+            time.sleep(wait * attempt)
+    print(response.text)
+    response.raise_for_status()
 
 
 def fetch_city(city, start_date, end_date):
@@ -44,10 +58,7 @@ def fetch_city(city, start_date, end_date):
         "start_date": start_date,
         "end_date": end_date,
     }
-    response = requests.get(API_URL, params=params, timeout=120)
-    if response.status_code != 200:
-        print(response.text)
-    response.raise_for_status()
+    response = get_with_retry(params)
     hourly = response.json()["hourly"]
     rows = make_rows(city["name"], hourly["time"], hourly["pm2_5"])
 
