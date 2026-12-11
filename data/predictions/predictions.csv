@@ -19,3 +19,8 @@ forecast_date,city,predicted_pm25
 2026-12-10,Delhi,69.3
 2026-12-10,Kolkata,126.12
 2026-12-10,Mumbai,35.66
+2026-12-11,Bengaluru,28.18
+2026-12-11,Chennai,37.1
+2026-12-11,Delhi,78.09
+2026-12-11,Kolkata,118.76
+2026-12-11,Mumbai,60.9
